@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solicitação de Seguro Garantia</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Solicitação de Seguro Garantia</h1>
+  </header>
+
+  <main>
+    <form id="formCotacao" action="https://formsubmit.co/gabrielchen06.dev@gmail.com" method="POST" onsubmit="return salvarProposta(event)">
+      <label>Nome do Tomador</label>
+      <input type="text" name="tomador" id="tomador" required />
+
+      <label>E-mail</label>
+      <input type="email" name="email" id="email" required />
+
+      <label>Telefone</label>
+      <input type="tel" name="telefone" id="telefone" required />
+
+      <label>CNPJ ou CPF</label>
+      <input type="text" name="documento" id="documento" required />
+
+      <label>Tipo de Garantia</label>
+      <select name="tipoGarantia" id="tipoGarantia" required>
+        <option value="">Selecione</option>
+        <option value="Judicial">Judicial</option>
+        <option value="Contratual">Contratual</option>
+      </select>
+
+      <label>Valor do Contrato (R$)</label>
+      <input type="number" name="valorContrato" id="valorContrato" required />
+
+      <label>Valor da IS (5%)</label>
+      <input type="text" name="valorIS" id="valorIS" readonly />
+
+      <label>Início da Vigência</label>
+      <input type="date" name="vigenciaInicio" id="vigenciaInicio" required />
+
+      <label>Fim da Vigência</label>
+      <input type="date" name="vigenciaFim" id="vigenciaFim" required />
+
+      <label>Prazo em Dias</label>
+      <input type="text" name="prazoDias" id="prazoDias" readonly />
+
+      <input type="hidden" name="_next" value="cotacao.html" />
+      <input type="hidden" name="_captcha" value="false" />
+
+      <button type="submit">Enviar Solicitação</button>
+    </form>
+
+    <section id="resumoProposta" style="display:none; margin-top:30px;">
+      <h2>Resumo da Proposta</h2>
+      <div id="resumoContainer" style="background:#fff; padding:20px; border-radius:8px; box-shadow:0 0 10px #ccc;"></div>
+    </section>
+  </main>
+
+  <script>
+    const valorContrato = document.getElementById("valorContrato");
+    const valorIS = document.getElementById("valorIS");
+    const vigenciaInicio = document.getElementById("vigenciaInicio");
+    const vigenciaFim = document.getElementById("vigenciaFim");
+    const prazoDias = document.getElementById("prazoDias");
+
+    valorContrato.addEventListener("input", () => {
+      const valor = parseFloat(valorContrato.value);
+      valorIS.value = !isNaN(valor) ? (valor * 0.05).toFixed(2) : "";
+    });
+
+    vigenciaInicio.addEventListener("change", calcularPrazo);
+    vigenciaFim.addEventListener("change", calcularPrazo);
+
+    function calcularPrazo() {
+      const inicio = new Date(vigenciaInicio.value);
+      const fim = new Date(vigenciaFim.value);
+      if (inicio && fim && fim > inicio) {
+        const diff = Math.ceil((fim - inicio) / (1000 * 60 * 60 * 24));
+        prazoDias.value = diff;
+      } else {
+        prazoDias.value = "";
+      }
+    }
+
+    function salvarProposta(event) {
+      event.preventDefault(); // nao deixa o envio na hora
+
+      const proposta = {
+        tomador: document.getElementById("tomador").value,
+        email: document.getElementById("email").value,
+        telefone: document.getElementById("telefone").value,
+        documento: document.getElementById("documento").value,
+        tipo: document.getElementById("tipoGarantia").value,
+        valorContrato: document.getElementById("valorContrato").value,
+        valorIS: document.getElementById("valorIS").value,
+        vigenciaInicio: document.getElementById("vigenciaInicio").value,
+        vigenciaFim: document.getElementById("vigenciaFim").value,
+        prazoDias: document.getElementById("prazoDias").value
+      };
+
+      const container = document.getElementById("resumoContainer");
+      container.innerHTML = `
+        <strong>Nome do Tomador:</strong> ${proposta.tomador}<br>
+        <strong>E-mail:</strong> ${proposta.email}<br>
+        <strong>Telefone:</strong> ${proposta.telefone}<br>
+        <strong>CNPJ ou CPF:</strong> ${proposta.documento}<br>
+        <strong>Tipo de Garantia:</strong> ${proposta.tipo}<br>
+        <strong>Valor do Contrato:</strong> R$ ${parseFloat(proposta.valorContrato).toFixed(2)}<br>
+        <strong>Valor da IS (5%):</strong> R$ ${parseFloat(proposta.valorIS).toFixed(2)}<br>
+        <strong>Início da Vigência:</strong> ${proposta.vigenciaInicio}<br>
+        <strong>Fim da Vigência:</strong> ${proposta.vigenciaFim}<br>
+        <strong>Prazo em Dias:</strong> ${proposta.prazoDias} dias
+      `;
+
+      document.getElementById("resumoProposta").style.display = "block";
+      alert("Sua proposta foi enviada para o corretor. Logo a nossa equipe entrará em contato.");
+
+      // Envia o formulário 
+      document.getElementById("formCotacao").submit();
+    }
+  </script>
+</body>
+</html>
