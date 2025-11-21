@@ -1,7 +1,7 @@
 # Seguro Garantia - Formulário de Cotação
 
 ## 🎯 Objetivo do Projeto
-Criar uma página web para solicitação de seguro garantia, com cálculo automático e envio de proposta via e-mail.
+Criar uma página web para explicando sobre seguro garatia, é criar uma forma simplificada se solicitar uma cotação e interligar o tomador/segurado com o corretor expecialista de seguro garantia.
 
 ## ⚙️ Funcionalidades
 - Formulário com campos para tomador, documento, e-mail, telefone, tipo de garantia, valor e vigência
